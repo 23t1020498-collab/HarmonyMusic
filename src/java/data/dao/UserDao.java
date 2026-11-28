@@ -11,7 +11,14 @@ import model.User;
  * @author LENOVO
  */
 public interface UserDao {
-    public User find(String emailphone, String password); 
-    public User find(String emailphone); 
-    public void insertUser(String name, String email, String phone, String password); 
+
+    public User find(String emailphone, String password);
+
+    public User find(String emailphone);
+
+    public void insertUser(String name, String email, String phone, String password);
+
+    User findByEmailAndPhone(String email, String phone);
+
+    boolean updatePassword(String email, String newPassword);
 }

@@ -5,6 +5,8 @@
 package model;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -18,6 +20,7 @@ public class Order {
     private String shippingAddress;
     private String phone;
     private String status;
+    private List<OrderDetail> details = new ArrayList<>();
 
     public Order(int id, int userId, Timestamp orderDate, double totalMoney, String shippingAddress, String phone, String status) {
         this.id = id;
@@ -36,4 +39,7 @@ public class Order {
     public String getShippingAddress() { return shippingAddress; }
     public String getPhone() { return phone; }
     public String getStatus() { return status; }
+
+    public List<OrderDetail> getDetails() { return details; }
+    public void setDetails(List<OrderDetail> details) { this.details = details; }
 }

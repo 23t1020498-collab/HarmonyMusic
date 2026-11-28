@@ -10,7 +10,12 @@ package data.untils;
  */
 public class Constants {
 
-    public static final String DB_URL = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/music_shop?sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&useUnicode=true&characterEncoding=UTF-8";
-    public static final String USER = "W2CtvuqQ3kNLw93.root";
-    public static final String PASS = "uf7LT9GiRAY0tJbY";
+//    public static final String DB_URL = "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/music_shop?sslMode=REQUIRED&enabledTLSProtocols=TLSv1.2,TLSv1.3&useUnicode=true&characterEncoding=UTF-8";
+//    public static final String USER = "W2CtvuqQ3kNLw93.root";
+//    public static final String PASS = "uf7LT9GiRAY0tJbY";
+    
+    
+    public static final String DB_URL ="jdbc:mysql://localhost:3306/music_shop"; 
+    public static final String USER="root"; 
+    public static final String PASS="";
 }

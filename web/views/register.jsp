@@ -4,4 +4,4 @@
 <c:import url="./inc/header.jsp"/>
 <c:import url="./inc/navbar.jsp"/>
 <c:import url="./inc/_register.jsp"/>
-<c:import url="/views/inc/footer.jsp"/>
+<%--<c:import url="/views/inc/footer.jsp"/>--%>

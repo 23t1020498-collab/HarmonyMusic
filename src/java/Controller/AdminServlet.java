@@ -4,6 +4,7 @@ import data.dao.Database;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,14 +12,15 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import model.Order;
 import model.Product;
 import model.User;
 
 @WebServlet(urlPatterns = {"/admin"})
 @MultipartConfig(
-    fileSizeThreshold = 1024 * 1024 * 2,  // 2MB
-    maxFileSize = 1024 * 1024 * 10,       // 10MB
-    maxRequestSize = 1024 * 1024 * 50     // 50MB
+    fileSizeThreshold = 1024 * 1024 * 2,
+    maxFileSize = 1024 * 1024 * 10,
+    maxRequestSize = 1024 * 1024 * 50
 )
 public class AdminServlet extends HttpServlet {
 
@@ -48,10 +50,15 @@ public class AdminServlet extends HttpServlet {
             tab = "products";
         }
 
+        List<Order> listOrder = Database.getOrderDao().findAll();
+        for (Order o : listOrder) {
+            o.setDetails(Database.getOrderDao().findDetailsByOrderId(o.getId()));
+        }
+
         request.setAttribute("activeTab", tab);
         request.setAttribute("listProduct", Database.getProductDao().findAll());
         request.setAttribute("listCategory", Database.getCategoryDao().findAll());
-        request.setAttribute("listOrder", Database.getOrderDao().findAll());
+        request.setAttribute("listOrder", listOrder);
 
         request.getRequestDispatcher("views/admin.jsp").forward(request, response);
     }
@@ -71,12 +78,16 @@ public class AdminServlet extends HttpServlet {
         if ("updateOrder".equals(action)) {
             int orderId = Integer.parseInt(request.getParameter("orderId"));
             String status = request.getParameter("status");
-            Database.getOrderDao().updateStatus(orderId, status);
+            boolean ok = Database.getOrderDao().adminUpdateOrderStatus(orderId, status);
+            if (ok) {
+                request.getSession().setAttribute("admin_msg", "Đã cập nhật trạng thái đơn #" + orderId + " thành \"" + status + "\".");
+            } else {
+                request.getSession().setAttribute("admin_err", "Không thể thay đổi đơn #" + orderId + " (đơn đã hủy hoặc trạng thái không hợp lệ).");
+            }
             response.sendRedirect("admin?tab=orders");
             return;
         }
 
-        // Lấy thông tin sản phẩm từ form
         String idRaw = request.getParameter("id");
         String name = request.getParameter("name");
         String brand = request.getParameter("brand");
@@ -85,16 +96,14 @@ public class AdminServlet extends HttpServlet {
         int categoryId = Integer.parseInt(request.getParameter("category_id"));
         String description = request.getParameter("description");
 
-        // Xử lý file ảnh upload
         String oldImage = request.getParameter("oldImage");
-        String fileName = oldImage; // Mặc định giữ ảnh cũ khi Sửa
+        String fileName = oldImage;
         Part filePart = request.getPart("imageFile");
 
         if (filePart != null && filePart.getSize() > 0) {
             String submittedFileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
             if (submittedFileName != null && !submittedFileName.isEmpty()) {
                 fileName = submittedFileName;
-                // Lưu ảnh vào thư mục asset/images trên server
                 String uploadPath = getServletContext().getRealPath("/asset/images");
                 File uploadDir = new File(uploadPath);
                 if (!uploadDir.exists()) {

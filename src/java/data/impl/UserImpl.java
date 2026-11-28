@@ -84,4 +84,34 @@ public class UserImpl implements UserDao {
             e.printStackTrace();
         }
     }
+    
+    @Override
+    public User findByEmailAndPhone(String email, String phone) {
+        String sql = "SELECT * FROM users WHERE email = ? AND phone = ?";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            sttm.setString(1, email);
+            sttm.setString(2, phone);
+            try (ResultSet rs = sttm.executeQuery()) {
+                if (rs.next()) {
+                    return new User(rs);
+                }
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return null;
+    }
+
+    @Override
+    public boolean updatePassword(String email, String newPassword) {
+        String sql = "UPDATE users SET password = ? WHERE email = ?";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            sttm.setString(1, newPassword);
+            sttm.setString(2, email);
+            return sttm.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return false;
+    }
 }

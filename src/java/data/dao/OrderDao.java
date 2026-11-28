@@ -20,4 +20,6 @@ public interface OrderDao {
     public List<Order> findAll();
     public boolean updateStatus(int orderId, String status);
     public List<OrderDetail> findDetailsByOrderId(int orderId);
+    boolean cancelOrReturnOrder(int orderId, int userId, String action);
+    boolean adminUpdateOrderStatus(int orderId, String newStatus);
 }

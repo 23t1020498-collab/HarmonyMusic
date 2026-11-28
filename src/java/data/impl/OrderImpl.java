@@ -138,4 +138,146 @@ public class OrderImpl implements OrderDao {
         } catch (SQLException ex) { ex.printStackTrace(); }
         return list;
     }
+    
+    @Override
+    public boolean cancelOrReturnOrder(int orderId, int userId, String action) {
+        String checkSql = "SELECT status FROM orders WHERE id = ? AND user_id = ?";
+        String updateOrderSql = "UPDATE orders SET status = ? WHERE id = ? AND user_id = ?";
+        String getDetailsSql = "SELECT product_id, quantity FROM order_details WHERE order_id = ?";
+        String restoreStockSql = "UPDATE products SET quantity = quantity + ? WHERE id = ?";
+
+        try {
+            con.setAutoCommit(false);
+
+            // 1. Kiểm tra đơn hàng có đúng của khách và đang ở trạng thái hợp lệ không
+            String currentStatus = null;
+            try (PreparedStatement psCheck = con.prepareStatement(checkSql)) {
+                psCheck.setInt(1, orderId);
+                psCheck.setInt(2, userId);
+                ResultSet rs = psCheck.executeQuery();
+                if (rs.next()) {
+                    currentStatus = rs.getString("status");
+                }
+            }
+
+            if (currentStatus == null) {
+                con.rollback();
+                con.setAutoCommit(true);
+                return false;
+            }
+
+            if ("cancel".equals(action) && "Chờ xử lý".equals(currentStatus)) {
+                // Đổi trạng thái thành Đã hủy
+                try (PreparedStatement psUp = con.prepareStatement(updateOrderSql)) {
+                    psUp.setString(1, "Đã hủy");
+                    psUp.setInt(2, orderId);
+                    psUp.setInt(3, userId);
+                    psUp.executeUpdate();
+                }
+
+                // Cộng trả lại số lượng sản phẩm vào kho
+                try (PreparedStatement psDetails = con.prepareStatement(getDetailsSql);
+                     PreparedStatement psStock = con.prepareStatement(restoreStockSql)) {
+                    psDetails.setInt(1, orderId);
+                    ResultSet rsDetails = psDetails.executeQuery();
+                    while (rsDetails.next()) {
+                        psStock.setInt(1, rsDetails.getInt("quantity"));
+                        psStock.setInt(2, rsDetails.getInt("product_id"));
+                        psStock.addBatch();
+                    }
+                    psStock.executeBatch();
+                }
+
+                con.commit();
+                con.setAutoCommit(true);
+                return true;
+
+            } else if ("return".equals(action) && "Đã giao".equals(currentStatus)) {
+                // Đổi trạng thái thành Yêu cầu hoàn hàng (chờ Admin xác nhận)
+                try (PreparedStatement psUp = con.prepareStatement(updateOrderSql)) {
+                    psUp.setString(1, "Yêu cầu hoàn hàng");
+                    psUp.setInt(2, orderId);
+                    psUp.setInt(3, userId);
+                    psUp.executeUpdate();
+                }
+
+                con.commit();
+                con.setAutoCommit(true);
+                return true;
+            }
+
+            con.rollback();
+            con.setAutoCommit(true);
+            return false;
+        } catch (SQLException ex) {
+            try { con.rollback(); con.setAutoCommit(true); } catch (SQLException e) {}
+            ex.printStackTrace();
+            return false;
+        }
+    }
+    
+    @Override
+    public boolean adminUpdateOrderStatus(int orderId, String newStatus) {
+        String checkSql = "SELECT status FROM orders WHERE id = ?";
+        String updateSql = "UPDATE orders SET status = ? WHERE id = ?";
+        String getDetailsSql = "SELECT product_id, quantity FROM order_details WHERE order_id = ?";
+        String restoreStockSql = "UPDATE products SET quantity = quantity + ? WHERE id = ?";
+
+        try {
+            con.setAutoCommit(false);
+
+            String currentStatus = null;
+            try (PreparedStatement psCheck = con.prepareStatement(checkSql)) {
+                psCheck.setInt(1, orderId);
+                ResultSet rs = psCheck.executeQuery();
+                if (rs.next()) {
+                    currentStatus = rs.getString("status");
+                }
+            }
+
+            // Chặn tuyệt đối nếu đơn không tồn tại hoặc đã kết thúc (Đã hủy / Đã hoàn tiền)
+            if (currentStatus == null || "Đã hủy".equals(currentStatus) || "Đã hoàn tiền".equals(currentStatus)) {
+                con.rollback();
+                con.setAutoCommit(true);
+                return false;
+            }
+
+            // Chỉ cho phép duyệt hoàn hàng khi khách đang ở trạng thái "Yêu cầu hoàn hàng"
+            if ("Đã hoàn tiền".equals(newStatus) && !"Yêu cầu hoàn hàng".equals(currentStatus)) {
+                con.rollback();
+                con.setAutoCommit(true);
+                return false;
+            }
+
+            // Cập nhật trạng thái mới
+            try (PreparedStatement psUp = con.prepareStatement(updateSql)) {
+                psUp.setString(1, newStatus);
+                psUp.setInt(2, orderId);
+                psUp.executeUpdate();
+            }
+
+            // Nếu Admin duyệt hoàn hàng ("Đã hoàn tiền") hoặc hủy đơn -> cộng trả lại tồn kho
+            if ("Đã hoàn tiền".equals(newStatus) || "Đã hủy".equals(newStatus)) {
+                try (PreparedStatement psDetails = con.prepareStatement(getDetailsSql);
+                     PreparedStatement psStock = con.prepareStatement(restoreStockSql)) {
+                    psDetails.setInt(1, orderId);
+                    ResultSet rsDetails = psDetails.executeQuery();
+                    while (rsDetails.next()) {
+                        psStock.setInt(1, rsDetails.getInt("quantity"));
+                        psStock.setInt(2, rsDetails.getInt("product_id"));
+                        psStock.addBatch();
+                    }
+                    psStock.executeBatch();
+                }
+            }
+
+            con.commit();
+            con.setAutoCommit(true);
+            return true;
+        } catch (SQLException ex) {
+            try { con.rollback(); con.setAutoCommit(true); } catch (SQLException e) {}
+            ex.printStackTrace();
+            return false;
+        }
+    }
 }
