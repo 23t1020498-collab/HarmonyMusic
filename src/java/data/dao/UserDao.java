@@ -21,4 +21,9 @@ public interface UserDao {
     User findByEmailAndPhone(String email, String phone);
 
     boolean updatePassword(String email, String newPassword);
+    
+    
+    boolean updateProfile(int id, String name, String phone);
+
+    boolean isPhoneExist(String phone, int excludeUserId);
 }

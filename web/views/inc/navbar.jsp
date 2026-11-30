@@ -39,12 +39,12 @@
                     <ul class="dropdown-menu shadow border-0 rounded-3">
                         <li><a class="dropdown-item fw-semibold" href="home#san-pham">Tất cả nhạc cụ</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <c:forEach var="cat" items="${lstCategory}">
+                            <c:forEach var="cat" items="${lstCategory}">
                             <li><a class="dropdown-item" href="home?id_category=${cat.id}#san-pham">${cat.name}</a></li>
-                        </c:forEach>
+                            </c:forEach>
                     </ul>
                 </li>
-                
+
                 <!-- Menu Admin -->
                 <c:if test="${user != null && user.role != null && user.role.contains('admin')}">
                     <li class="nav-item">
@@ -90,12 +90,13 @@
                                 <c:if test="${user.role != null && user.role.contains('admin')}">
                                     <li><a class="dropdown-item fw-bold" style="color: #d97706;" href="admin">Trang Quản trị</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                </c:if>
-                                <li><a class="dropdown-item" href="order-history">Lịch sử đơn hàng</a></li>
+                                    </c:if>
+                                <li><a class="dropdown-item" href="profile"><i class="fa-solid fa-user-gear me-2 text-warning"></i>Hồ sơ cá nhân</a></li>
+                                <li><a class="dropdown-item" href="order-history"><i class="fa-solid fa-clock-rotate-left me-2 text-warning"></i>Lịch sử đơn hàng</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger fw-semibold" href="logout">
-                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất
-                                </a></li>
+                                        <i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất
+                                    </a></li>
                             </ul>
                         </div>
                     </c:otherwise>

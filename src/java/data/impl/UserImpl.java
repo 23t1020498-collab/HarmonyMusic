@@ -114,4 +114,35 @@ public class UserImpl implements UserDao {
         }
         return false;
     }
+    
+    
+    
+    @Override
+    public boolean updateProfile(int id, String name, String phone) {
+        String sql = "UPDATE users SET name = ?, phone = ? WHERE id = ?";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            sttm.setString(1, name);
+            sttm.setString(2, phone);
+            sttm.setInt(3, id);
+            return sttm.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isPhoneExist(String phone, int excludeUserId) {
+        String sql = "SELECT id FROM users WHERE phone = ? AND id != ?";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            sttm.setString(1, phone);
+            sttm.setInt(2, excludeUserId);
+            try (ResultSet rs = sttm.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return false;
+    }
 }
