@@ -256,6 +256,11 @@
                                             </c:when>
                                             <c:when test="${o.status == 'Yêu cầu hoàn hàng'}">
                                                 <span class="badge bg-warning text-dark">${o.status}</span>
+                                                <c:if test="${not empty o.returnReason}">
+                                                    <div class="small text-danger mt-1" style="max-width: 210px; white-space: normal;">
+                                                        <strong>Lý do:</strong> ${o.returnReason}
+                                                    </div>
+                                                </c:if>
                                             </c:when>
                                             <c:when test="${o.status == 'Đã hoàn tiền'}">
                                                 <span class="badge bg-secondary">${o.status}</span>

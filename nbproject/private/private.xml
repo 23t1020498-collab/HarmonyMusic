@@ -42,6 +42,24 @@
             <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/inc/_login.jsp</file>
             <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/login.jsp</file>
             <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.css</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.css.map</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.min.css</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.min.css.map</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.rtl.css</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/bootstrap-grid.rtl.css.map</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/css/custom.css</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/asset/js/custom.js</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/register.jsp</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/logout.jsp</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/src/java/Controller/SocialLoginServlet.java</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/Dockerfile</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/index.jsp</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/src/java/Controller/ForgotPasswordServlet.java</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/forgot-password.jsp</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/web/views/inc/_forgot-password.jsp</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/src/java/Controller/ChatBotServlet.java</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/src/java/config.properties</file>
+            <file>file:/Users/macbookair/Documents/Javanangcao/Music/.gitignore.properties</file>
         </group>
     </open-files>
 </project-private>

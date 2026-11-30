@@ -7,7 +7,8 @@ function switchPayment(method) {
     }
 
     const btn = document.getElementById('btnCheckoutSubmit');
-    if (!btn) return;
+    if (!btn)
+        return;
 
     if (method === 'COD') {
         btn.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> XÁC NHẬN ĐẶT HÀNG (COD)';
@@ -57,7 +58,8 @@ function toggleHarmonyChat() {
 
 function appendMessage(text, isUser) {
     const body = document.getElementById('harmonyChatBody');
-    if (!body) return;
+    if (!body)
+        return;
     const div = document.createElement('div');
     div.className = isUser ? 'chat-msg-user' : 'chat-msg-bot';
     div.innerHTML = text;
@@ -67,40 +69,52 @@ function appendMessage(text, isUser) {
 
 function sendQuickChat(text) {
     appendMessage(text, true);
-    setTimeout(() => replyFromBot(text), 450);
+    askHarmonyAI(text);
 }
 
 function handleUserChat(e) {
     e.preventDefault();
     const input = document.getElementById('harmonyChatInput');
     const text = input.value.trim();
-    if (!text) return;
+    if (!text)
+        return;
     appendMessage(text, true);
     input.value = '';
-    setTimeout(() => replyFromBot(text), 500);
+    askHarmonyAI(text);
 }
 
-function replyFromBot(userText) {
-    const msg = userText.toLowerCase();
-    let reply = '';
+function askHarmonyAI(userText) {
+    const body = document.getElementById('harmonyChatBody');
+    if (!body)
+        return;
 
-    if (msg.includes('guitar') || msg.includes('người mới') || msg.includes('đàn')) {
-        reply = '🎸 Với người mới bắt đầu, dòng <strong>Yamaha F310</strong> hoặc <strong>Epiphone DR-100</strong> (giá từ 2.5 - 3.8 triệu) bấm rất êm tay. Bạn có thể xem ngay tại <a href="home?keyword=Guitar#san-pham" class="text-warning fw-bold">Danh mục Guitar</a>!';
-    } else if (msg.includes('piano') || msg.includes('organ') || msg.includes('keyboard')) {
-        reply = '🎹 Showroom hiện có sẵn <strong>Yamaha P-125</strong> và <strong>Roland FP-30X</strong> phím nặng chuẩn Piano cơ. Xem chi tiết tại <a href="home?keyword=Piano#san-pham" class="text-warning fw-bold">Bộ sưu tập Piano</a> nhé!';
-    } else if (msg.includes('trống') || msg.includes('drum')) {
-        reply = '🥁 Bên mình có cả trống cơ và trống điện tử tập tại nhà không ồn. Xem ngay tại <a href="home?keyword=Trống#san-pham" class="text-warning fw-bold">Danh mục Trống</a>!';
-    } else if (msg.includes('thanh toán') || msg.includes('qr') || msg.includes('thẻ') || msg.includes('momo')) {
-        reply = '💳 Harmony Music hỗ trợ 4 hình thức: <strong>COD nhận hàng trả tiền, Quét mã VietQR ngân hàng, Ví MoMo/VNPay và Thẻ Visa/Mastercard</strong> ngay trong trang <a href="cart" class="text-warning fw-bold">Giỏ hàng</a>!';
-    } else if (msg.includes('bảo hành') || msg.includes('ship') || msg.includes('giao') || msg.includes('địa chỉ')) {
-        reply = '🚚 Tất cả nhạc cụ đều <strong>bảo hành chính hãng 12 - 24 tháng</strong>, miễn phí giao hàng toàn quốc và tặng kèm bao đàn + phím gảy. Showroom tại <strong>77 Nguyễn Huệ, TP. Huế</strong> (Hotline: 0905 123 456).';
-    } else if (msg.includes('giá') || msg.includes('rẻ') || msg.includes('bao nhiêu')) {
-        reply = '💰 Nhạc cụ tại shop có giá từ <strong>350.000đ</strong> (phụ kiện) đến <strong>45.000.000đ</strong> (đàn cao cấp). Bạn gõ tên nhạc cụ muốn tìm lên thanh tìm kiếm hoặc bấm <a href="home#san-pham" class="text-warning fw-bold">xem tất cả sản phẩm</a> nhé!';
-    } else {
-        reply = 'Cảm ơn bạn đã quan tâm! Bạn có thể gõ từ khóa như <strong>"Guitar", "Piano", "Thanh toán", "Bảo hành"</strong> hoặc gọi hotline <strong>0905 123 456</strong> để kỹ thuật viên tư vấn trực tiếp ạ!';
-    }
+    // Hiển thị trạng thái AI đang kiểm tra kho nhạc cụ
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'chat-msg-bot fst-italic text-muted';
+    typingDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Trợ lý AI đang kiểm tra kho nhạc cụ...';
+    body.appendChild(typingDiv);
+    body.scrollTop = body.scrollHeight;
 
-    appendMessage(reply, false);
+    // Tự động nhận diện đường dẫn khi chạy trên Localhost (/Music/ai-chat) hoặc Render (/ai-chat)
+    const firstSegment = window.location.pathname.split('/')[1];
+    const apiUrl = (firstSegment === 'Music') ? '/Music/ai-chat' : '/ai-chat';
+
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+        body: 'message=' + encodeURIComponent(userText)
+    })
+            .then(res => res.json())
+            .then(data => {
+                typingDiv.className = 'chat-msg-bot';
+                typingDiv.style.whiteSpace = 'pre-line';
+                typingDiv.textContent = data.reply;
+                body.scrollTop = body.scrollHeight;
+            })
+            .catch(() => {
+                typingDiv.className = 'chat-msg-bot text-danger';
+                typingDiv.textContent = 'Xin lỗi, kết nối tới trợ lý AI đang gián đoạn. Bạn thử lại nhé!';
+            });
 }
 
 /* ================= 3. HIỆN / ẨN MẬT KHẨU ================= */
@@ -155,4 +169,13 @@ function submitCustomSocial() {
         return;
     }
     submitSocialAccount(name, email);
+}
+
+function openReturnBox(orderId) {
+    document.getElementById('returnOrderId').value = orderId;
+    document.getElementById('returnOrderTitle').innerText = '#' + orderId;
+    document.getElementById('customReturnOverlay').style.display = 'flex';
+}
+function closeReturnBox() {
+    document.getElementById('customReturnOverlay').style.display = 'none';
 }

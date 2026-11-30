@@ -28,9 +28,8 @@ public class OrderImpl implements OrderDao {
         String sqlUpdateStock = "UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?";
 
         try {
-            con.setAutoCommit(false); // Bắt đầu Transaction
+            con.setAutoCommit(false);
 
-            // 1. Lưu bảng orders và lấy ID đơn hàng vừa tạo
             PreparedStatement psOrder = con.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS);
             psOrder.setInt(1, user.getId());
             psOrder.setDouble(2, totalMoney);
@@ -44,7 +43,6 @@ public class OrderImpl implements OrderDao {
                 orderId = rs.getInt(1);
             }
 
-            // 2. Lưu từng sản phẩm vào order_details & trừ tồn kho
             PreparedStatement psDetail = con.prepareStatement(sqlDetail);
             PreparedStatement psStock = con.prepareStatement(sqlUpdateStock);
 
@@ -63,7 +61,7 @@ public class OrderImpl implements OrderDao {
             psDetail.executeBatch();
             psStock.executeBatch();
 
-            con.commit(); // Xác nhận lưu thành công
+            con.commit();
             con.setAutoCommit(true);
             return true;
         } catch (SQLException ex) {
@@ -81,11 +79,18 @@ public class OrderImpl implements OrderDao {
             ps.setInt(1, userId);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-                list.add(new Order(
+                Order order = new Order(
                     rs.getInt("id"), rs.getInt("user_id"), rs.getTimestamp("order_date"),
                     rs.getDouble("total_money"), rs.getString("shipping_address"),
                     rs.getString("phone"), rs.getString("status")
-                ));
+                );
+                try {
+                    order.setReturnReason(rs.getString("return_reason"));
+                } catch (SQLException ignored) {
+                    order.setReturnReason(null);
+                }
+                order.setDetails(findDetailsByOrderId(order.getId()));
+                list.add(order);
             }
         } catch (SQLException ex) { ex.printStackTrace(); }
         return list;
@@ -98,11 +103,18 @@ public class OrderImpl implements OrderDao {
         try (PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(new Order(
+                Order order = new Order(
                     rs.getInt("id"), rs.getInt("user_id"), rs.getTimestamp("order_date"),
                     rs.getDouble("total_money"), rs.getString("shipping_address"),
                     rs.getString("phone"), rs.getString("status")
-                ));
+                );
+                try {
+                    order.setReturnReason(rs.getString("return_reason"));
+                } catch (SQLException ignored) {
+                    order.setReturnReason(null);
+                }
+                order.setDetails(findDetailsByOrderId(order.getId()));
+                list.add(order);
             }
         } catch (SQLException ex) { ex.printStackTrace(); }
         return list;
@@ -138,9 +150,8 @@ public class OrderImpl implements OrderDao {
         } catch (SQLException ex) { ex.printStackTrace(); }
         return list;
     }
-    
-    @Override
-    public boolean cancelOrReturnOrder(int orderId, int userId, String action) {
+
+    public boolean cancelOrReturnOrder(int orderId, int userId, String action, String reason) {
         String checkSql = "SELECT status FROM orders WHERE id = ? AND user_id = ?";
         String updateOrderSql = "UPDATE orders SET status = ? WHERE id = ? AND user_id = ?";
         String getDetailsSql = "SELECT product_id, quantity FROM order_details WHERE order_id = ?";
@@ -149,7 +160,6 @@ public class OrderImpl implements OrderDao {
         try {
             con.setAutoCommit(false);
 
-            // 1. Kiểm tra đơn hàng có đúng của khách và đang ở trạng thái hợp lệ không
             String currentStatus = null;
             try (PreparedStatement psCheck = con.prepareStatement(checkSql)) {
                 psCheck.setInt(1, orderId);
@@ -167,7 +177,6 @@ public class OrderImpl implements OrderDao {
             }
 
             if ("cancel".equals(action) && "Chờ xử lý".equals(currentStatus)) {
-                // Đổi trạng thái thành Đã hủy
                 try (PreparedStatement psUp = con.prepareStatement(updateOrderSql)) {
                     psUp.setString(1, "Đã hủy");
                     psUp.setInt(2, orderId);
@@ -175,7 +184,6 @@ public class OrderImpl implements OrderDao {
                     psUp.executeUpdate();
                 }
 
-                // Cộng trả lại số lượng sản phẩm vào kho
                 try (PreparedStatement psDetails = con.prepareStatement(getDetailsSql);
                      PreparedStatement psStock = con.prepareStatement(restoreStockSql)) {
                     psDetails.setInt(1, orderId);
@@ -193,12 +201,23 @@ public class OrderImpl implements OrderDao {
                 return true;
 
             } else if ("return".equals(action) && "Đã giao".equals(currentStatus)) {
-                // Đổi trạng thái thành Yêu cầu hoàn hàng (chờ Admin xác nhận)
-                try (PreparedStatement psUp = con.prepareStatement(updateOrderSql)) {
-                    psUp.setString(1, "Yêu cầu hoàn hàng");
-                    psUp.setInt(2, orderId);
-                    psUp.setInt(3, userId);
-                    psUp.executeUpdate();
+                String cleanReason = (reason != null && !reason.trim().isEmpty()) ? reason.trim() : "Không nêu rõ";
+                try {
+                    String updateReturnSql = "UPDATE orders SET status = 'Yêu cầu hoàn hàng', return_reason = ? WHERE id = ? AND user_id = ?";
+                    try (PreparedStatement psUp = con.prepareStatement(updateReturnSql)) {
+                        psUp.setString(1, cleanReason);
+                        psUp.setInt(2, orderId);
+                        psUp.setInt(3, userId);
+                        psUp.executeUpdate();
+                    }
+                } catch (SQLException colEx) {
+                    // Dự phòng nếu DB chưa thêm cột return_reason thì vẫn đổi trạng thái thành công
+                    try (PreparedStatement psUp = con.prepareStatement(updateOrderSql)) {
+                        psUp.setString(1, "Yêu cầu hoàn hàng");
+                        psUp.setInt(2, orderId);
+                        psUp.setInt(3, userId);
+                        psUp.executeUpdate();
+                    }
                 }
 
                 con.commit();
@@ -215,7 +234,12 @@ public class OrderImpl implements OrderDao {
             return false;
         }
     }
-    
+
+    @Override
+    public boolean cancelOrReturnOrder(int orderId, int userId, String action) {
+        return cancelOrReturnOrder(orderId, userId, action, null);
+    }
+
     @Override
     public boolean adminUpdateOrderStatus(int orderId, String newStatus) {
         String checkSql = "SELECT status FROM orders WHERE id = ?";
@@ -235,28 +259,24 @@ public class OrderImpl implements OrderDao {
                 }
             }
 
-            // Chặn tuyệt đối nếu đơn không tồn tại hoặc đã kết thúc (Đã hủy / Đã hoàn tiền)
             if (currentStatus == null || "Đã hủy".equals(currentStatus) || "Đã hoàn tiền".equals(currentStatus)) {
                 con.rollback();
                 con.setAutoCommit(true);
                 return false;
             }
 
-            // Chỉ cho phép duyệt hoàn hàng khi khách đang ở trạng thái "Yêu cầu hoàn hàng"
             if ("Đã hoàn tiền".equals(newStatus) && !"Yêu cầu hoàn hàng".equals(currentStatus)) {
                 con.rollback();
                 con.setAutoCommit(true);
                 return false;
             }
 
-            // Cập nhật trạng thái mới
             try (PreparedStatement psUp = con.prepareStatement(updateSql)) {
                 psUp.setString(1, newStatus);
                 psUp.setInt(2, orderId);
                 psUp.executeUpdate();
             }
 
-            // Nếu Admin duyệt hoàn hàng ("Đã hoàn tiền") hoặc hủy đơn -> cộng trả lại tồn kho
             if ("Đã hoàn tiền".equals(newStatus) || "Đã hủy".equals(newStatus)) {
                 try (PreparedStatement psDetails = con.prepareStatement(getDetailsSql);
                      PreparedStatement psStock = con.prepareStatement(restoreStockSql)) {
