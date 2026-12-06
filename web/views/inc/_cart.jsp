@@ -1,9 +1,3 @@
-<%-- 
-    Document   : _cart
-    Created on : 22 thg 11, 2026, 19:37:39
-    Author     : macbookair
---%>
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
@@ -13,7 +7,9 @@
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
                 <c:if test="${not empty error}">
-                    <div class="alert alert-danger">${error}</div>
+                    <div class="alert alert-danger fw-semibold">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> ${error}
+                    </div>
                 </c:if>
 
                 <div class="row">
@@ -86,7 +82,7 @@
 
                                     <div class="mb-3">
                                         <label class="form-label small fw-semibold">Số điện thoại nhận hàng *</label>
-                                        <input type="text" name="phone" id="orderPhone" class="form-control" value="${user.phone}" required />
+                                        <input type="text" name="phone" id="orderPhone" class="form-control" value="${user.phone}" maxlength="10" required />
                                     </div>
 
                                     <div class="mb-3">
@@ -94,7 +90,7 @@
                                         <textarea name="address" id="orderAddress" class="form-control" rows="2" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." required></textarea>
                                     </div>
 
-                                    <!-- Chọn phương thức thanh toán trực quan -->
+                                    <!-- Chọn phương thức thanh toán -->
                                     <div class="mb-3">
                                         <label class="form-label small fw-semibold text-warning">Chọn phương thức thanh toán *</label>
                                         <div class="d-grid gap-2">
@@ -125,18 +121,17 @@
                                             <label class="btn btn-outline-light text-start d-flex align-items-center justify-content-between p-2 rounded-3 payment-option">
                                                 <span>
                                                     <input type="radio" name="paymentMethod" value="CARD" class="form-check-input me-2" onchange="switchPayment('CARD')">
-                                                    <i class="fa-brands fa-cc-visa text-warning me-1"></i> Thẻ Quốc tế (Visa / Mastercard)
+                                                    <i class="fa-brands fa-cc-visa text-warning me-1"></i> Credit Card (Visa / Mastercard)
                                                 </span>
-                                                <span class="badge bg-warning text-dark">Thẻ tín dụng</span>
+                                                <span class="badge bg-warning text-dark">Thẻ quốc tế</span>
                                             </label>
                                         </div>
                                     </div>
 
-                                    <!-- KHUNG HIỂN THỊ THỬ NGHIỆM THANH TOÁN TƯƠNG ỨNG -->
                                     <!-- 1. Khung VietQR động -->
                                     <div id="box-BANK_QR" class="payment-detail-box d-none bg-white text-dark p-3 rounded-3 mb-3 text-center">
                                         <p class="small fw-bold text-primary mb-2">Quét mã VietQR bằng ứng dụng Ngân hàng</p>
-                                        <img src="https://img.vietqr.io/image/MB-0905123456-compact2.png?amount=${total}&addInfo=HARMONY%20MUSIC%20${user.id}" 
+                                        <img src="https://img.vietqr.io/image/MB-0905123456-compact2.png?amount=${total}&addInfo=HARMONY\%20MUSIC\%20${user.id}" 
                                              alt="Mã QR Thanh Toán" class="img-fluid rounded border mb-2" style="max-width: 190px;">
                                         <div class="small text-start bg-light p-2 rounded border">
                                             <div><strong>Ngân hàng:</strong> MB Bank (Quân Đội)</div>
@@ -155,27 +150,66 @@
                                         <div class="small text-muted">Giao dịch thử nghiệm tự động xác nhận sau khi bấm thanh toán.</div>
                                     </div>
 
-                                    <!-- 3. Khung Thẻ Visa / Mastercard -->
-                                    <div id="box-CARD" class="payment-detail-box d-none bg-white text-dark p-3 rounded-3 mb-3">
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="small fw-bold">Thông tin thẻ thanh toán (Test)</span>
-                                            <span class="fs-5 text-primary"><i class="fa-brands fa-cc-visa me-1"></i><i class="fa-brands fa-cc-mastercard text-danger"></i></span>
+                                    <!-- 3. Khung Credit Card chuẩn thiết kế hình mẫu -->
+                                    <div id="box-CARD" class="payment-detail-box d-none p-3 rounded-4 mb-3" style="background-color: #f1f3f9; color: #1e293b; border: 1px solid #dce1ec;">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div>
+                                                <div class="fw-bold" style="font-size: 0.95rem; color: #0f172a;">Credit Card</div>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Pay securely using your Visa, Master, Discover, or American Express card</div>
+                                            </div>
+                                            <div id="cardBrandLogos" class="d-flex align-items-center gap-1 fs-5 flex-shrink-0 ms-2">
+                                                <i class="fa-brands fa-cc-visa" style="color: #1a1f71;"></i>
+                                                <i class="fa-brands fa-cc-mastercard" style="color: #eb001b;"></i>
+                                                <i class="fa-brands fa-cc-discover" style="color: #ff6000;"></i>
+                                                <i class="fa-brands fa-cc-amex" style="color: #006fcf;"></i>
+                                            </div>
                                         </div>
+
+                                        <!-- Card Number -->
                                         <div class="mb-2">
-                                            <input type="text" id="cardNumber" class="form-control form-control-sm" placeholder="Số thẻ: 4111 1111 1111 1111" value="4111 1111 1111 1111">
+                                            <label class="form-label fw-bold mb-1" style="font-size: 0.78rem; color: #1e293b;">Card Number</label>
+                                            <input type="text" name="cardNumber" id="cardNumber" maxlength="19"
+                                                   class="form-control bg-white border-0 shadow-sm rounded-3 py-2 px-3"
+                                                   style="font-size: 0.88rem; letter-spacing: 0.5px;"
+                                                   placeholder="1234 1234 1234 1234"
+                                                   oninput="handleCardNumberInput(this)">
+                                            <div id="cardNumberHint" class="mt-1" style="font-size: 0.72rem;"></div>
                                         </div>
-                                        <div class="row g-2 mb-2">
-                                            <div class="col-7">
-                                                <input type="text" id="cardName" class="form-control form-control-sm text-uppercase" placeholder="Tên chủ thẻ" value="${user.name}">
+
+                                        <!-- 3 cột: Name of Card | Expire Date | CVV -->
+                                        <div class="row g-2">
+                                            <div class="col-5">
+                                                <label class="form-label fw-bold mb-1" style="font-size: 0.78rem; color: #1e293b;">Name of Card</label>
+                                                <input type="text" name="cardName" id="cardName"
+                                                       class="form-control bg-white border-0 shadow-sm rounded-3 py-2 px-2 text-uppercase"
+                                                       style="font-size: 0.82rem;"
+                                                       placeholder="Card Name">
+                                            </div>
+                                            <div class="col-4">
+                                                <label class="form-label fw-bold mb-1" style="font-size: 0.78rem; color: #1e293b;">Expire Date</label>
+                                                <input type="text" name="cardExp" id="cardExp" maxlength="7"
+                                                       class="form-control bg-white border-0 shadow-sm rounded-3 py-2 px-2 text-center"
+                                                       style="font-size: 0.82rem;"
+                                                       placeholder="MM / YY"
+                                                       oninput="formatCardExpInput(this)">
                                             </div>
                                             <div class="col-3">
-                                                <input type="text" id="cardExp" class="form-control form-control-sm" placeholder="MM/YY" value="12/28">
-                                            </div>
-                                            <div class="col-2">
-                                                <input type="password" id="cardCvv" class="form-control form-control-sm" placeholder="CVV" value="123">
+                                                <label class="form-label fw-bold mb-1" style="font-size: 0.78rem; color: #1e293b;">CVV</label>
+                                                <div class="position-relative">
+                                                    <input type="password" name="cardCvv" id="cardCvv" maxlength="4"
+                                                           class="form-control bg-white border-0 shadow-sm rounded-3 py-2 ps-2 pe-4"
+                                                           style="font-size: 0.82rem;"
+                                                           placeholder="CVV"
+                                                           oninput="this.value=this.value.replace(/\D/g,'')">
+                                                    <i class="fa-solid fa-circle-question text-muted position-absolute top-50 end-0 translate-middle-y me-2"
+                                                       style="font-size: 0.75rem; cursor: help;"
+                                                       title="3 hoặc 4 chữ số bảo mật in ở mặt sau thẻ"></i>
+                                                </div>
                                             </div>
                                         </div>
-                                        <small class="text-success"><i class="fa-solid fa-lock me-1"></i>Môi trường thử nghiệm bảo mật SSL 256-bit</small>
+
+                                        <!-- Thông báo lỗi xác minh thẻ -->
+                                        <div id="cardErrorBox" class="alert alert-danger py-1 px-2 mt-2 mb-0 d-none" style="font-size: 0.75rem;"></div>
                                     </div>
 
                                     <hr class="my-3 border-secondary">
@@ -213,7 +247,7 @@
         <div class="modal-content text-center p-4 rounded-4 border-0 shadow">
             <div id="paymentLoadingState">
                 <div class="spinner-border text-warning mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
-                <h6 class="fw-bold mb-1">Đang kết nối cổng thanh toán...</h6>
+                <h6 class="fw-bold mb-1">Đang xác minh thẻ & thanh toán...</h6>
                 <small class="text-muted">Vui lòng không tắt trình duyệt</small>
             </div>
             <div id="paymentSuccessState" class="d-none">

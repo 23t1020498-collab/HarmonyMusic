@@ -563,3 +563,79 @@ body {
     background: #fff;
     flex-shrink: 0;
 }
+
+
+
+
+        .bank-item {
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+        .bank-item:hover { border-color: #f59e0b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .bank-item.active { border-color: #d97706; background-color: #fffbeb; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+        .bank-badge {
+            display: inline-block;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .virtual-card {
+            border-radius: 16px;
+            padding: 22px;
+            color: #fff;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
+            transition: background 0.35s ease;
+            min-height: 195px;
+        }
+        .chip-icon {
+            width: 42px; height: 30px;
+            background: linear-gradient(135deg, #fde047, #ca8a04);
+            border-radius: 6px;
+        }
+        
+        
+        
+    
+    .gallery-thumb {
+        width: 68px;
+        height: 68px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        background: #fff;
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        position: relative;
+        flex-shrink: 0;
+    }
+    .gallery-thumb:hover {
+        border-color: #f59e0b;
+        transform: translateY(-2px);
+    }
+    .gallery-thumb.active {
+        border-color: #d97706;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .star-selector input[type="radio"] {
+        display: none;
+    }
+    .star-selector label {
+        font-size: 1.6rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: color 0.15s;
+    }
+    .star-selector input[type="radio"]:checked ~ label,
+    .star-selector label:hover,
+    .star-selector label:hover ~ label {
+        color: #f59e0b;
+    }
