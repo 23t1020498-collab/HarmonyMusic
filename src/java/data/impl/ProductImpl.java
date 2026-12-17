@@ -21,20 +21,21 @@ import java.util.List;
  * @author LENOVO
  */
 public class ProductImpl implements ProductDao {
+
     Connection con = MySQLDriver.getConnection();
 
     // Hàm dùng chung để map dữ liệu từ ResultSet sang Product
     private Product mapRow(ResultSet rs) throws SQLException {
         return new Product(
-            rs.getInt("id"),
-            rs.getInt("id_category"),
-            rs.getString("name"),
-            rs.getString("image"),
-            rs.getDouble("price"),
-            rs.getInt("quantity"),
-            rs.getBoolean("status"),
-            rs.getString("brand"),
-            rs.getString("description")
+                rs.getInt("id"),
+                rs.getInt("id_category"),
+                rs.getString("name"),
+                rs.getString("image"),
+                rs.getDouble("price"),
+                rs.getInt("quantity"),
+                rs.getBoolean("status"),
+                rs.getString("brand"),
+                rs.getString("description")
         );
     }
 
@@ -42,8 +43,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> findAll() {
         List<Product> lstProduct = new ArrayList<>();
         String sql = "SELECT * FROM products WHERE status = 1";
-        try (PreparedStatement stmt = con.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = con.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
                 lstProduct.add(mapRow(rs));
             }
@@ -59,7 +59,9 @@ public class ProductImpl implements ProductDao {
         try (PreparedStatement sttm = con.prepareStatement(sql)) {
             sttm.setInt(1, id_product);
             try (ResultSet rs = sttm.executeQuery()) {
-                if (rs.next()) return new Product(rs);
+                if (rs.next()) {
+                    return mapRow(rs); // Sửa new Product(rs) thành mapRow(rs)
+                }
             }
         } catch (SQLException ex) {
             Logger.getLogger(ProductImpl.class.getName()).log(Level.SEVERE, null, ex);
@@ -102,13 +104,12 @@ public class ProductImpl implements ProductDao {
         }
         return lstProduct;
     }
-    
+
     @Override
     public List<Product> findAllAdmin() {
         List<Product> lstProduct = new ArrayList<>();
         String sql = "SELECT * FROM products ORDER BY id DESC";
-        try (PreparedStatement stmt = con.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = con.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
                 lstProduct.add(mapRow(rs));
             }
@@ -168,5 +169,5 @@ public class ProductImpl implements ProductDao {
             return false;
         }
     }
-    
+
 }

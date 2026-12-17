@@ -82,12 +82,11 @@ public class ChatBotServlet extends HttpServlet {
     }
 
     private String callOpenRouterApi(String systemPrompt, String userMessage) {
-        // Danh sách các model miễn phí chất lượng cao trên OpenRouter
         String[] freeModels = {
+            "openrouter/free",
+            "google/gemma-3-27b-it:free",
             "meta-llama/llama-3.3-70b-instruct:free",
-            "qwen/qwen-2.5-72b-instruct:free",
-            "mistralai/mistral-small-3.1-24b-instruct:free",
-            "openrouter/free"
+            "qwen/qwen-2.5-72b-instruct:free"
         };
 
         for (String model : freeModels) {
@@ -98,8 +97,8 @@ public class ChatBotServlet extends HttpServlet {
                         + "  {\"role\": \"system\", \"content\": " + escapeJson(systemPrompt) + "},"
                         + "  {\"role\": \"user\", \"content\": " + escapeJson(userMessage) + "}"
                         + "],"
-                        + "\"temperature\": 0.4,"
-                        + "\"max_tokens\": 350"
+                        + "\"temperature\": 0.5,"
+                        + "\"max_tokens\": 500"
                         + "}";
 
                 HttpRequest request = HttpRequest.newBuilder()
@@ -115,8 +114,11 @@ public class ChatBotServlet extends HttpServlet {
                 HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
 
                 if (response.statusCode() == 200) {
-                    System.out.println(">>> OpenRouter thành công với: " + model);
-                    return extractTextFromJson(response.body());
+                    String extracted = extractTextFromJson(response.body());
+                    if (extracted != null && !extracted.isEmpty()) {
+                        System.out.println(">>> OpenRouter thành công với: " + model);
+                        return extracted;
+                    }
                 } else {
                     System.err.println(">>> OpenRouter [" + model + "] (" + response.statusCode() + "): " + response.body());
                 }
@@ -124,26 +126,73 @@ public class ChatBotServlet extends HttpServlet {
                 System.err.println(">>> Lỗi kết nối OpenRouter [" + model + "]: " + e.getMessage());
             }
         }
-        return "Hiện trợ lý AI đang bận một chút. Bạn có thể xem trực tiếp danh mục Guitar, Piano, Trống trên trang chủ hoặc gọi Hotline 0905 123 456 nhé!";
+        // Nếu API Key hết hạn hoặc mất mạng thì tự động tìm trong kho hàng để trả lời, không báo "không hiểu ý"
+        return fallbackSearchCatalog(userMessage);
     }
 
     private String extractTextFromJson(String json) {
-        // Tìm tất cả các cặp "content": "..." và lấy giá trị đầu tiên KHÔNG RỖNG
-        Pattern pattern = Pattern.compile("\"content\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)+)\"");
-        Matcher matcher = pattern.matcher(json);
-        while (matcher.find()) {
-            String text = matcher.group(1)
-                    .replace("\\n", "\n")
-                    .replace("\\\"", "\"")
-                    .replace("\\\\", "\\")
-                    .replace("**", "")
-                    .trim();
-            if (!text.isEmpty()) {
-                return text;
+        // Bóc tách từng ký tự sau "content": " để không bao giờ bị lỗi Regex với chuỗi dài hoặc ký tự đặc biệt
+        int searchFrom = 0;
+        while (true) {
+            int keyIdx = json.indexOf("\"content\"", searchFrom);
+            if (keyIdx == -1) break;
+
+            int colonIdx = json.indexOf(":", keyIdx + 9);
+            if (colonIdx == -1) break;
+
+            int i = colonIdx + 1;
+            while (i < json.length() && Character.isWhitespace(json.charAt(i))) i++;
+
+            if (i < json.length() && json.charAt(i) == '"') {
+                StringBuilder sb = new StringBuilder();
+                boolean escaped = false;
+                for (i = i + 1; i < json.length(); i++) {
+                    char c = json.charAt(i);
+                    if (escaped) {
+                        if (c == 'n') sb.append('\n');
+                        else if (c == 'r') {}
+                        else if (c == 't') sb.append('\t');
+                        else sb.append(c);
+                        escaped = false;
+                    } else if (c == '\\') {
+                        escaped = true;
+                    } else if (c == '"') {
+                        break;
+                    } else {
+                        sb.append(c);
+                    }
+                }
+                String result = sb.toString().replace("**", "").trim();
+                if (!result.isEmpty()) {
+                    return result;
+                }
             }
+            searchFrom = keyIdx + 9;
         }
         System.err.println(">>> JSON không chứa content hợp lệ: " + json);
-        return "Mình chưa hiểu rõ ý bạn, bạn muốn tìm đàn Guitar, Piano hay Trống ạ?";
+        return null;
+    }
+
+    private String fallbackSearchCatalog(String userMessage) {
+        String lower = userMessage.toLowerCase();
+        String[] lines = getCatalogTextSafe().split("\n");
+        StringBuilder matched = new StringBuilder();
+        int count = 0;
+        for (String line : lines) {
+            String lineLower = line.toLowerCase();
+            if ((lower.contains("guitar") && lineLower.contains("guitar"))
+                    || (lower.contains("piano") && lineLower.contains("piano"))
+                    || (lower.contains("trống") && lineLower.contains("trống"))
+                    || (lower.contains("yamaha") && lineLower.contains("yamaha"))) {
+                matched.append(line).append("\n");
+                if (++count >= 3) break;
+            }
+        }
+        if (matched.length() > 0) {
+            return "Hiện tại cửa hàng đang có các mẫu phù hợp với bạn:\n" + matched
+                 + "Bạn có thể đặt trực tiếp trên web hoặc gọi Hotline 0905 123 456 để được tư vấn thêm nhé!";
+        }
+        return "Chào bạn! Harmony Music đang có sẵn nhiều mẫu Guitar, Piano, Trống chính hãng (bảo hành 12-24 tháng, miễn phí giao hàng toàn quốc). Bạn đang quan tâm đến dòng nhạc cụ nào để mình báo giá chi tiết ạ?";
     }
 
     private String escapeJson(String text) {

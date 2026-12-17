@@ -100,35 +100,22 @@ function formatCardExpInput(input) {
 }
 
 function validateCardForm() {
-    const digits = document.getElementById('cardNumber').value.replace(/\D/g, '');
-    const cardName = document.getElementById('cardName').value.trim();
-    const cardExp = document.getElementById('cardExp').value.replace(/\s+/g, '');
-    const cardCvv = document.getElementById('cardCvv').value.trim();
+    const digits   = document.getElementById('cardNumber').value.replace(/\D/g, '');
+    const cardName = document.getElementById('cardName').value.trim().replace(/\s+/g, ' ').toUpperCase();
+    const cardExp  = document.getElementById('cardExp').value.replace(/\s+/g, '');
+    const cardCvv  = document.getElementById('cardCvv').value.trim();
 
-    const brand = detectCardBrand(digits);
-    if (!brand) {
-        return 'Số thẻ không thuộc hệ thống Visa, Mastercard, Discover hoặc Amex!';
+    if (digits !== '4532015112830366') {
+        return 'Số thẻ không chính xác!';
     }
-    const expectedLen = (brand === 'American Express') ? 15 : 16;
-    if (digits.length !== expectedLen || !checkLuhn(digits)) {
-        return 'Số thẻ không hợp lệ, vui lòng kiểm tra lại từng chữ số!';
+    if (cardName !== 'NGUYEN VAN A') {
+        return 'Tên chủ thẻ (Name of Card) không khớp với thẻ đăng ký!';
     }
-    if (cardName.length < 3 || !/^[a-zA-Z\s]+$/.test(cardName)) {
-        return 'Tên chủ thẻ (Name of Card) phải viết không dấu (VD: NGUYEN VAN A)!';
+    if (cardExp !== '12/29') {
+        return 'Ngày hết hạn (Expire Date) không chính xác!';
     }
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExp)) {
-        return 'Ngày hết hạn (Expire Date) phải đúng định dạng MM / YY!';
-    }
-    const [mm, yy] = cardExp.split('/').map(Number);
-    const now = new Date();
-    const curYear = now.getFullYear() % 100;
-    const curMonth = now.getMonth() + 1;
-    if (yy < curYear || (yy === curYear && mm < curMonth)) {
-        return 'Thẻ của bạn đã hết hạn sử dụng!';
-    }
-    const expectedCvv = (brand === 'American Express') ? 4 : 3;
-    if (cardCvv.length !== expectedCvv || !/^\d+$/.test(cardCvv)) {
-        return `Mã CVV của thẻ ${brand} phải gồm đúng ${expectedCvv} chữ số!`;
+    if (cardCvv !== '123') {
+        return 'Mã bảo mật CVV không chính xác!';
     }
     return null;
 }

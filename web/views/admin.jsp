@@ -105,7 +105,19 @@
                                 <div class="row g-2 mb-2">
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold">Thương hiệu</label>
-                                        <input type="text" name="brand" class="form-control form-control-sm" value="${editProduct.brand}" required>
+                                        <input type="text" name="brand" list="brandList" class="form-control form-control-sm" 
+                                               value="${editProduct.brand}" placeholder="Chọn hoặc nhập mới..." autocomplete="off" required>
+
+                                        <datalist id="brandList">
+                                            <c:set var="addedBrands" value="," />
+                                            <c:forEach items="${listProduct}" var="p">
+                                                <c:set var="brandToken" value=",${p.brand}," />
+                                                <c:if test="${not empty p.brand && !addedBrands.contains(brandToken)}">
+                                                    <option value="${p.brand}">
+                                                        <c:set var="addedBrands" value="${addedBrands}${p.brand}," />
+                                                    </c:if>
+                                                </c:forEach>
+                                        </datalist>
                                     </div>
                                     <div class="col-6">
                                         <label class="form-label small fw-semibold">Danh mục</label>

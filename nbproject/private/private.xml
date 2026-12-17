@@ -3,31 +3,7 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/data/untils/Constants.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/SocialLoginServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/LoginServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/ChatBotServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/model/User.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/data/dao/UserDao.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/data/impl/UserImpl.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/ProfileServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/web/views/profile.jsp</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/web/views/inc/navbar.jsp</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/config.properties</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/AdminServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/.gitignore</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/web/views/inc/footer.jsp</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/build.xml</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/Dockerfile</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/nbproject/project.properties</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/nbproject/project.xml</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/nbproject/genfiles.properties</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/nbproject/build-impl.xml</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/Controller/CartServlet.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/model/Category.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/src/java/model/Order.java</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/web/views/inc/header.jsp</file>
-            <file>file:/D:/23T1020498/Javanangcao/Javanangcao/Music/web/views/inc/body.jsp</file>
+            <file>file:/E:/download%20E/23T1020498/Javanangcao/Javanangcao/Javanangcao/Music/src/java/data/untils/Constants.java</file>
         </group>
     </open-files>
 </project-private>

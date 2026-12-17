@@ -47,7 +47,9 @@ public class DetailServlet extends HttpServlet {
         double avgRating = 5.0;
         if (!reviews.isEmpty()) {
             int sum = 0;
-            for (Review r : reviews) sum += r.getRating();
+            for (Review r : reviews) {
+                sum += r.getRating();
+            }
             avgRating = Math.round((sum * 10.0 / reviews.size())) / 10.0;
         }
 
@@ -87,9 +89,12 @@ public class DetailServlet extends HttpServlet {
         }
 
         // Xử lý thêm vào giỏ hàng
+        // Xử lý thêm vào giỏ hàng
         int id_product = Integer.parseInt(request.getParameter("id_product"));
         int quantity = Integer.parseInt(request.getParameter("quantity"));
-        if (quantity < 1) quantity = 1;
+        if (quantity < 1) {
+            quantity = 1;
+        }
 
         List<Product> cart = (List<Product>) request.getSession().getAttribute("cart");
         if (cart == null) {
@@ -97,17 +102,21 @@ public class DetailServlet extends HttpServlet {
         }
 
         Product product = Database.getProductDao().findProduct(id_product);
-        if (product != null) {
+        if (product != null && product.getQuantity() > 0) {
+            int maxStock = product.getQuantity(); // Tồn kho thực tế trong DB
             boolean exists = false;
+
             for (Product item : cart) {
                 if (item.getId() == id_product) {
-                    item.setQuantity(item.getQuantity() + quantity);
+                    int newQty = item.getQuantity() + quantity;
+                    // Nếu vượt quá tồn kho thì ép về tối đa bằng tồn kho
+                    item.setQuantity(Math.min(newQty, maxStock));
                     exists = true;
                     break;
                 }
             }
             if (!exists) {
-                product.setQuantity(quantity);
+                product.setQuantity(Math.min(quantity, maxStock));
                 cart.add(product);
             }
         }

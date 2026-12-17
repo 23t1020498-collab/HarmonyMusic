@@ -56,32 +56,38 @@ public class HomeServlet extends HttpServlet {
     }
 
     void addProductToCart(HttpServletRequest request) {
-        int id_product;
-        try {
-            id_product = Integer.parseInt(request.getParameter("id_product"));
-        } catch (Exception e) {
-            id_product = 0;
-        }
-        List<Product> cart = (List<Product>) request.getSession().getAttribute("cart");
-        if (cart == null) {
-            cart = new ArrayList<>();
-        }
-        if (id_product > 0) {
-            Product product = Database.getProductDao().findProduct(id_product);
-            if (product != null) {
-                boolean isProductInCart = false;
-                for (Product pro : cart) {
-                    if (pro.getId() == id_product) {
+    int id_product;
+    try {
+        id_product = Integer.parseInt(request.getParameter("id_product"));
+    } catch (Exception e) {
+        id_product = 0;
+    }
+    List<Product> cart = (List<Product>) request.getSession().getAttribute("cart");
+    if (cart == null) {
+        cart = new ArrayList<>();
+    }
+    if (id_product > 0) {
+        Product product = Database.getProductDao().findProduct(id_product);
+        if (product != null && product.getQuantity() > 0) {
+            int maxStock = product.getQuantity(); // Lưu lại tồn kho thực tế
+            boolean isProductInCart = false;
+            
+            for (Product pro : cart) {
+                if (pro.getId() == id_product) {
+                    // Chỉ tăng nếu số lượng trong giỏ chưa chạm mức tồn kho
+                    if (pro.getQuantity() < maxStock) {
                         pro.setQuantity(pro.getQuantity() + 1);
-                        isProductInCart = true;
-                        break;
                     }
-                }
-                if (!isProductInCart) {
-                    cart.add(product);
+                    isProductInCart = true;
+                    break;
                 }
             }
+            if (!isProductInCart) {
+                product.setQuantity(1); // Thêm mới thì đặt số lượng mua là 1
+                cart.add(product);
+            }
         }
-        request.getSession().setAttribute("cart", cart);
     }
+    request.getSession().setAttribute("cart", cart);
+}
 }

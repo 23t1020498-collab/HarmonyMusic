@@ -12,6 +12,13 @@
                     </div>
                 </c:if>
 
+                <c:if test="${not empty sessionScope.cart_error}">
+                    <div class="alert alert-danger fw-semibold">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> ${sessionScope.cart_error}
+                    </div>
+                    <c:remove var="cart_error" scope="session"/>
+                </c:if>
+
                 <div class="row">
                     <!-- Cột danh sách nhạc cụ trong giỏ -->
                     <div class="col-lg-7">

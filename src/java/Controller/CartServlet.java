@@ -53,11 +53,28 @@ public class CartServlet extends HttpServlet {
 
     void doUpdate(HttpServletRequest request, int id_product) {
         List<Product> cart = (List<Product>) request.getSession().getAttribute("cart");
-        int quantity = Integer.parseInt(request.getParameter("quantity"));
-        for (Product pro : cart) {
-            if (pro.getId() == id_product && quantity > 0) {
-                pro.setQuantity(quantity);
-                break;
+        int quantity = 1;
+        try {
+            quantity = Integer.parseInt(request.getParameter("quantity"));
+        } catch (NumberFormatException e) {
+            quantity = 1;
+        }
+
+        // Lấy tồn kho thực tế từ Database
+        Product dbProduct = Database.getProductDao().findProduct(id_product);
+        if (dbProduct != null && cart != null) {
+            int maxStock = dbProduct.getQuantity();
+            for (Product pro : cart) {
+                if (pro.getId() == id_product) {
+                    if (quantity > maxStock) {
+                        pro.setQuantity(maxStock);
+                        request.getSession().setAttribute("cart_error",
+                                "Sản phẩm \"" + pro.getName() + "\" chỉ còn tối đa " + maxStock + " chiếc trong kho!");
+                    } else if (quantity > 0) {
+                        pro.setQuantity(quantity);
+                    }
+                    break;
+                }
             }
         }
         request.getSession().setAttribute("cart", cart);
@@ -113,6 +130,17 @@ public class CartServlet extends HttpServlet {
             }
         }
 
+        // Kiểm tra lại tồn kho toàn bộ giỏ hàng trước khi chốt đơn
+        for (Product item : cart) {
+            Product dbProduct = Database.getProductDao().findProduct(item.getId());
+            if (dbProduct == null || item.getQuantity() > dbProduct.getQuantity()) {
+                int stockLeft = (dbProduct != null) ? dbProduct.getQuantity() : 0;
+                request.setAttribute("error", "Sản phẩm \"" + item.getName() + "\" hiện chỉ còn " + stockLeft + " chiếc trong kho. Vui lòng cập nhật lại số lượng!");
+                request.getRequestDispatcher("views/cart.jsp").forward(request, response);
+                return;
+            }
+        }
+
         boolean success = Database.getOrderDao().createOrder(user, cart, address.trim(), phone.trim(), totalMoney);
         if (success) {
             request.getSession().setAttribute("cart", new ArrayList<>());
@@ -124,54 +152,31 @@ public class CartServlet extends HttpServlet {
     }
 
     private String validateCreditCard(String rawNumber, String cardName, String cardExp, String cardCvv) {
-        if (rawNumber == null) return "Vui lòng nhập số thẻ!";
-        String digits = rawNumber.replaceAll("\\s+", "");
+        String digits = (rawNumber != null) ? rawNumber.replaceAll("\\s+", "") : "";
+        String cleanName = (cardName != null) ? cardName.trim().replaceAll("\\s+", " ").toUpperCase() : "";
+        String cleanExp = (cardExp != null) ? cardExp.replaceAll("\\s+", "") : "";
+        String cleanCvv = (cardCvv != null) ? cardCvv.trim() : "";
 
-        boolean isAmex = digits.startsWith("34") || digits.startsWith("37");
-        boolean isVisa = digits.startsWith("4");
-        boolean isMaster = digits.matches("^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720).*");
-        boolean isDiscover = digits.matches("^(6011|65|64[4-9]).*");
+        // Bộ thông tin thẻ hợp lệ duy nhất được phép thanh toán
+        final String VALID_NUMBER = "4532015112830366";
+        final String VALID_NAME   = "NGUYEN VAN A";
+        final String VALID_EXP    = "12/29";
+        final String VALID_CVV    = "123";
 
-        if (!(isAmex || isVisa || isMaster || isDiscover)) {
-            return "Thẻ không thuộc hệ thống Visa, Mastercard, Discover hoặc Amex!";
+        if (!VALID_NUMBER.equals(digits)) {
+            return "Số thẻ không chính xác!";
         }
-        int expectedLen = isAmex ? 15 : 16;
-        if (digits.length() != expectedLen || !passesLuhnCheck(digits)) {
-            return "Số thẻ không hợp lệ!";
+        if (!VALID_NAME.equals(cleanName)) {
+            return "Tên chủ thẻ không khớp với thẻ đăng ký!";
         }
-        if (cardName == null || cardName.trim().length() < 3 || !cardName.trim().matches("^[a-zA-Z\\s]+$")) {
-            return "Tên chủ thẻ phải viết không dấu và tối thiểu 3 ký tự!";
+        if (!VALID_EXP.equals(cleanExp)) {
+            return "Ngày hết hạn thẻ không chính xác!";
         }
-        if (cardExp == null) return "Vui lòng nhập ngày hết hạn thẻ!";
-        String cleanExp = cardExp.replaceAll("\\s+", "");
-        if (!cleanExp.matches("^(0[1-9]|1[0-2])/\\d{2}$")) {
-            return "Ngày hết hạn phải đúng định dạng MM / YY!";
+        if (!VALID_CVV.equals(cleanCvv)) {
+            return "Mã CVV không chính xác!";
         }
-        String[] parts = cleanExp.split("/");
-        int mm = Integer.parseInt(parts[0]);
-        int yy = 2000 + Integer.parseInt(parts[1]);
-        if (YearMonth.of(yy, mm).isBefore(YearMonth.now())) {
-            return "Thẻ thanh toán đã hết hạn!";
-        }
-        int expectedCvv = isAmex ? 4 : 3;
-        if (cardCvv == null || !cardCvv.matches("^\\d{" + expectedCvv + "}$")) {
-            return "Mã CVV phải gồm đúng " + expectedCvv + " chữ số!";
-        }
+
         return null;
     }
 
-    private boolean passesLuhnCheck(String digits) {
-        int sum = 0;
-        boolean alternate = false;
-        for (int i = digits.length() - 1; i >= 0; i--) {
-            int n = digits.charAt(i) - '0';
-            if (alternate) {
-                n *= 2;
-                if (n > 9) n -= 9;
-            }
-            sum += n;
-            alternate = !alternate;
-        }
-        return (sum % 10 == 0);
-    }
 }
